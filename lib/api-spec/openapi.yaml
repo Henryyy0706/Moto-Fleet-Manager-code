@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MotoGestion API - manage motorcycles, drivers, assignments, payments and expenses
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: drivers
+    description: Driver management
+  - name: motorcycles
+    description: Motorcycle management
+  - name: assignments
+    description: Driver-motorcycle assignments
+  - name: payments
+    description: Daily payment tracking
+  - name: expenses
+    description: Business expenses
+  - name: dashboard
+    description: Dashboard summaries and analytics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +35,905 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ========== DRIVERS ==========
+  /drivers:
+    get:
+      operationId: listDrivers
+      tags: [drivers]
+      summary: List all drivers
+      responses:
+        "200":
+          description: List of drivers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Driver"
+    post:
+      operationId: createDriver
+      tags: [drivers]
+      summary: Register a new driver
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDriverInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+  /drivers/{id}:
+    get:
+      operationId: getDriver
+      tags: [drivers]
+      summary: Get a driver with current assignment and balance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Driver details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DriverDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+    patch:
+      operationId: updateDriver
+      tags: [drivers]
+      summary: Update a driver
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDriverInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+    delete:
+      operationId: deleteDriver
+      tags: [drivers]
+      summary: Delete a driver
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  # ========== MOTORCYCLES ==========
+  /motorcycles:
+    get:
+      operationId: listMotorcycles
+      tags: [motorcycles]
+      summary: List all motorcycles
+      responses:
+        "200":
+          description: List of motorcycles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Motorcycle"
+    post:
+      operationId: createMotorcycle
+      tags: [motorcycles]
+      summary: Add a new motorcycle to the fleet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMotorcycleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Motorcycle"
+  /motorcycles/{id}:
+    get:
+      operationId: getMotorcycle
+      tags: [motorcycles]
+      summary: Get a motorcycle with current assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Motorcycle details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MotorcycleDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+    patch:
+      operationId: updateMotorcycle
+      tags: [motorcycles]
+      summary: Update a motorcycle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMotorcycleInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Motorcycle"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+    delete:
+      operationId: deleteMotorcycle
+      tags: [motorcycles]
+      summary: Delete a motorcycle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  # ========== ASSIGNMENTS ==========
+  /assignments:
+    get:
+      operationId: listAssignments
+      tags: [assignments]
+      summary: List all assignments (active and historical)
+      responses:
+        "200":
+          description: List of assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AssignmentWithDetails"
+    post:
+      operationId: createAssignment
+      tags: [assignments]
+      summary: Assign a motorcycle to a driver
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAssignmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+        "400":
+          description: Bad request (driver or motorcycle already busy)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /assignments/{id}/end:
+    post:
+      operationId: endAssignment
+      tags: [assignments]
+      summary: End an active assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EndAssignmentInput"
+      responses:
+        "200":
+          description: Ended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  # ========== PAYMENTS ==========
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List all payments (most recent first)
+      parameters:
+        - name: driverId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: from
+          in: query
+          required: false
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          required: false
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PaymentWithDetails"
+    post:
+      operationId: createPayment
+      tags: [payments]
+      summary: Record a daily payment from a driver
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+  /payments/{id}:
+    delete:
+      operationId: deletePayment
+      tags: [payments]
+      summary: Remove a payment record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  # ========== EXPENSES ==========
+  /expenses:
+    get:
+      operationId: listExpenses
+      tags: [expenses]
+      summary: List all expenses (most recent first)
+      responses:
+        "200":
+          description: List of expenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExpenseWithDetails"
+    post:
+      operationId: createExpense
+      tags: [expenses]
+      summary: Record a business expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExpenseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+  /expenses/{id}:
+    delete:
+      operationId: deleteExpense
+      tags: [expenses]
+      summary: Remove an expense record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  # ========== DASHBOARD / WOW ==========
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Overall business summary
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /dashboard/today:
+    get:
+      operationId: getTodayCollection
+      tags: [dashboard]
+      summary: Today's expected vs collected payments per driver
+      responses:
+        "200":
+          description: Today collection list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TodayCollectionRow"
+  /dashboard/revenue-trend:
+    get:
+      operationId: getRevenueTrend
+      tags: [dashboard]
+      summary: Daily revenue trend for the last 30 days
+      responses:
+        "200":
+          description: Daily revenue points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyRevenuePoint"
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent payments and expenses across the business
+      responses:
+        "200":
+          description: Recent activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+  /dashboard/top-drivers:
+    get:
+      operationId: getTopDrivers
+      tags: [dashboard]
+      summary: Top drivers by total amount paid (last 30 days)
+      responses:
+        "200":
+          description: Top drivers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopDriverRow"
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
+        status: { type: string }
+      required: [status]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error: { type: string }
+      required: [error]
+
+    # ----- Drivers -----
+    Driver:
+      type: object
+      properties:
+        id: { type: integer }
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string }
+        address:
+          type: ["string", "null"]
+        licenseNumber:
+          type: ["string", "null"]
+        nationalId:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        hireDate: { type: string, format: date }
         status:
           type: string
+          enum: [active, inactive]
+        notes:
+          type: ["string", "null"]
+        createdAt: { type: string, format: date-time }
       required:
+        - id
+        - firstName
+        - lastName
+        - phone
+        - hireDate
         - status
+        - createdAt
+    DriverDetail:
+      allOf:
+        - $ref: "#/components/schemas/Driver"
+        - type: object
+          properties:
+            currentAssignment:
+              oneOf:
+                - $ref: "#/components/schemas/AssignmentWithDetails"
+                - type: "null"
+            balance:
+              type: number
+              description: Outstanding balance (expected minus paid) for the active assignment
+            totalPaid:
+              type: number
+              description: Sum of all payments ever made by this driver
+          required: [balance, totalPaid]
+    CreateDriverInput:
+      type: object
+      properties:
+        firstName: { type: string, minLength: 1 }
+        lastName: { type: string, minLength: 1 }
+        phone: { type: string, minLength: 1 }
+        address:
+          type: ["string", "null"]
+        licenseNumber:
+          type: ["string", "null"]
+        nationalId:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        hireDate: { type: string, format: date }
+        status:
+          type: string
+          enum: [active, inactive]
+        notes:
+          type: ["string", "null"]
+      required: [firstName, lastName, phone, hireDate, status]
+    UpdateDriverInput:
+      type: object
+      properties:
+        firstName: { type: string, minLength: 1 }
+        lastName: { type: string, minLength: 1 }
+        phone: { type: string, minLength: 1 }
+        address:
+          type: ["string", "null"]
+        licenseNumber:
+          type: ["string", "null"]
+        nationalId:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        hireDate: { type: string, format: date }
+        status:
+          type: string
+          enum: [active, inactive]
+        notes:
+          type: ["string", "null"]
 
+    # ----- Motorcycles -----
+    Motorcycle:
+      type: object
+      properties:
+        id: { type: integer }
+        brand: { type: string }
+        model: { type: string }
+        year:
+          type: ["integer", "null"]
+        plateNumber: { type: string }
+        color:
+          type: ["string", "null"]
+        vin:
+          type: ["string", "null"]
+        purchasePrice: { type: number }
+        purchaseDate: { type: string, format: date }
+        mileage:
+          type: ["integer", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [available, assigned, maintenance, sold]
+        notes:
+          type: ["string", "null"]
+        createdAt: { type: string, format: date-time }
+      required:
+        - id
+        - brand
+        - model
+        - plateNumber
+        - purchasePrice
+        - purchaseDate
+        - status
+        - createdAt
+    MotorcycleDetail:
+      allOf:
+        - $ref: "#/components/schemas/Motorcycle"
+        - type: object
+          properties:
+            currentAssignment:
+              oneOf:
+                - $ref: "#/components/schemas/AssignmentWithDetails"
+                - type: "null"
+            totalRevenue:
+              type: number
+              description: Total revenue collected on this motorcycle across all assignments
+            totalExpenses:
+              type: number
+              description: Total expenses linked to this motorcycle
+          required: [totalRevenue, totalExpenses]
+    CreateMotorcycleInput:
+      type: object
+      properties:
+        brand: { type: string, minLength: 1 }
+        model: { type: string, minLength: 1 }
+        year:
+          type: ["integer", "null"]
+        plateNumber: { type: string, minLength: 1 }
+        color:
+          type: ["string", "null"]
+        vin:
+          type: ["string", "null"]
+        purchasePrice: { type: number, minimum: 0 }
+        purchaseDate: { type: string, format: date }
+        mileage:
+          type: ["integer", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [available, assigned, maintenance, sold]
+        notes:
+          type: ["string", "null"]
+      required: [brand, model, plateNumber, purchasePrice, purchaseDate, status]
+    UpdateMotorcycleInput:
+      type: object
+      properties:
+        brand: { type: string, minLength: 1 }
+        model: { type: string, minLength: 1 }
+        year:
+          type: ["integer", "null"]
+        plateNumber: { type: string, minLength: 1 }
+        color:
+          type: ["string", "null"]
+        vin:
+          type: ["string", "null"]
+        purchasePrice: { type: number, minimum: 0 }
+        purchaseDate: { type: string, format: date }
+        mileage:
+          type: ["integer", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [available, assigned, maintenance, sold]
+        notes:
+          type: ["string", "null"]
+
+    # ----- Assignments -----
+    Assignment:
+      type: object
+      properties:
+        id: { type: integer }
+        driverId: { type: integer }
+        motorcycleId: { type: integer }
+        startDate: { type: string, format: date }
+        endDate:
+          type: ["string", "null"]
+          format: date
+        dailyRate: { type: number }
+        active: { type: boolean }
+        notes:
+          type: ["string", "null"]
+        createdAt: { type: string, format: date-time }
+      required:
+        - id
+        - driverId
+        - motorcycleId
+        - startDate
+        - dailyRate
+        - active
+        - createdAt
+    AssignmentWithDetails:
+      allOf:
+        - $ref: "#/components/schemas/Assignment"
+        - type: object
+          properties:
+            driverName: { type: string }
+            motorcyclePlate: { type: string }
+            motorcycleLabel: { type: string }
+            totalPaid: { type: number }
+            expectedToDate: { type: number }
+            balance: { type: number }
+          required:
+            - driverName
+            - motorcyclePlate
+            - motorcycleLabel
+            - totalPaid
+            - expectedToDate
+            - balance
+    CreateAssignmentInput:
+      type: object
+      properties:
+        driverId: { type: integer }
+        motorcycleId: { type: integer }
+        startDate: { type: string, format: date }
+        dailyRate: { type: number, minimum: 0 }
+        notes:
+          type: ["string", "null"]
+      required: [driverId, motorcycleId, startDate, dailyRate]
+    EndAssignmentInput:
+      type: object
+      properties:
+        endDate: { type: string, format: date }
+        notes:
+          type: ["string", "null"]
+      required: [endDate]
+
+    # ----- Payments -----
+    Payment:
+      type: object
+      properties:
+        id: { type: integer }
+        assignmentId: { type: integer }
+        driverId: { type: integer }
+        motorcycleId: { type: integer }
+        paymentDate: { type: string, format: date }
+        amount: { type: number }
+        method:
+          type: string
+          enum: [cash, moncash, natcash, bank, other]
+        notes:
+          type: ["string", "null"]
+        createdAt: { type: string, format: date-time }
+      required:
+        - id
+        - assignmentId
+        - driverId
+        - motorcycleId
+        - paymentDate
+        - amount
+        - method
+        - createdAt
+    PaymentWithDetails:
+      allOf:
+        - $ref: "#/components/schemas/Payment"
+        - type: object
+          properties:
+            driverName: { type: string }
+            motorcyclePlate: { type: string }
+          required: [driverName, motorcyclePlate]
+    CreatePaymentInput:
+      type: object
+      properties:
+        assignmentId: { type: integer }
+        paymentDate: { type: string, format: date }
+        amount: { type: number, minimum: 0 }
+        method:
+          type: string
+          enum: [cash, moncash, natcash, bank, other]
+        notes:
+          type: ["string", "null"]
+      required: [assignmentId, paymentDate, amount, method]
+
+    # ----- Expenses -----
+    Expense:
+      type: object
+      properties:
+        id: { type: integer }
+        motorcycleId:
+          type: ["integer", "null"]
+        category:
+          type: string
+          enum: [maintenance, fuel, parts, insurance, registration, repair, other]
+        expenseDate: { type: string, format: date }
+        amount: { type: number }
+        description: { type: string }
+        createdAt: { type: string, format: date-time }
+      required:
+        - id
+        - category
+        - expenseDate
+        - amount
+        - description
+        - createdAt
+    ExpenseWithDetails:
+      allOf:
+        - $ref: "#/components/schemas/Expense"
+        - type: object
+          properties:
+            motorcyclePlate:
+              type: ["string", "null"]
+            motorcycleLabel:
+              type: ["string", "null"]
+    CreateExpenseInput:
+      type: object
+      properties:
+        motorcycleId:
+          type: ["integer", "null"]
+        category:
+          type: string
+          enum: [maintenance, fuel, parts, insurance, registration, repair, other]
+        expenseDate: { type: string, format: date }
+        amount: { type: number, minimum: 0 }
+        description: { type: string, minLength: 1 }
+      required: [category, expenseDate, amount, description]
+
+    # ----- Dashboard schemas -----
+    DashboardSummary:
+      type: object
+      properties:
+        totalMotorcycles: { type: integer }
+        availableMotorcycles: { type: integer }
+        assignedMotorcycles: { type: integer }
+        maintenanceMotorcycles: { type: integer }
+        totalDrivers: { type: integer }
+        activeDrivers: { type: integer }
+        activeAssignments: { type: integer }
+        fleetInvestment:
+          type: number
+          description: Sum of all motorcycle purchase prices
+        totalRevenue:
+          type: number
+          description: Sum of all payments ever recorded
+        totalExpenses:
+          type: number
+          description: Sum of all business expenses
+        netProfit:
+          type: number
+          description: totalRevenue minus totalExpenses
+        revenueThisMonth: { type: number }
+        expensesThisMonth: { type: number }
+        revenueToday: { type: number }
+        expectedToday: { type: number }
+        outstandingBalance:
+          type: number
+          description: Expected minus paid across all active assignments
+      required:
+        - totalMotorcycles
+        - availableMotorcycles
+        - assignedMotorcycles
+        - maintenanceMotorcycles
+        - totalDrivers
+        - activeDrivers
+        - activeAssignments
+        - fleetInvestment
+        - totalRevenue
+        - totalExpenses
+        - netProfit
+        - revenueThisMonth
+        - expensesThisMonth
+        - revenueToday
+        - expectedToday
+        - outstandingBalance
+
+    TodayCollectionRow:
+      type: object
+      properties:
+        assignmentId: { type: integer }
+        driverId: { type: integer }
+        driverName: { type: string }
+        motorcyclePlate: { type: string }
+        expected: { type: number }
+        collected: { type: number }
+        balance: { type: number }
+        paid: { type: boolean }
+      required:
+        - assignmentId
+        - driverId
+        - driverName
+        - motorcyclePlate
+        - expected
+        - collected
+        - balance
+        - paid
+
+    DailyRevenuePoint:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        revenue: { type: number }
+        expenses: { type: number }
+      required: [date, revenue, expenses]
+
+    ActivityItem:
+      type: object
+      properties:
+        id: { type: string }
+        type:
+          type: string
+          enum: [payment, expense, assignment_start, assignment_end]
+        timestamp: { type: string, format: date-time }
+        title: { type: string }
+        subtitle: { type: string }
+        amount:
+          type: ["number", "null"]
+      required: [id, type, timestamp, title, subtitle]
+
+    TopDriverRow:
+      type: object
+      properties:
+        driverId: { type: integer }
+        driverName: { type: string }
+        motorcyclePlate:
+          type: ["string", "null"]
+        totalPaid: { type: number }
+        paymentCount: { type: integer }
+      required: [driverId, driverName, totalPaid, paymentCount]

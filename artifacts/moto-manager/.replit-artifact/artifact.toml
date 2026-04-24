@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "MotoGestion"
+version = "1.0.0"
+id = "artifacts/moto-manager"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21886
+
+[services.development]
+run = "pnpm --filter @workspace/moto-manager run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/moto-manager", "run", "build" ]
+publicDir = "artifacts/moto-manager/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21886"
+BASE_PATH = "/"
